@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Nation Simulator (Educational)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+body {
+  margin: 0;
+  background: #0e1117;
+  color: #e6e6e6;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 12px;
+  background: #161b22;
+  display: flex;
+  justify-content: space-between;
+}
+.container {
+  display: grid;
+  grid-template-columns: 220px 1fr 260px;
+  height: calc(100vh - 48px);
+}
+.panel {
+  padding: 12px;
+  border-right: 1px solid #222;
+}
+.center {
+  padding: 12px;
+}
+.card {
+  background: #161b22;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  background: #2563eb;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+button:hover {
+  background: #1e40af;
+}
+input[type=range] {
+  width: 100%;
+}
+.metric {
+  display: flex;
+  justify-content: space-between;
+}
+small {
+  color: #aaa;
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div>Turn: <span id="turn">1</span></div>
+  <div>Approval: <span id="approval">60</span>%</div>
+  <div>Political Capital: <span id="pc">5</span></div>
+</header>
+
+<div class="container">
+  <!-- LEFT -->
+  <div class="panel">
+    <div class="card">
+      <b>Policies</b><br><br>
+      Tax Rate: <span id="taxVal">30</span>%
+      <input type="range" min="10" max="60" value="30" id="tax">
+      Welfare: <span id="welfareVal">40</span>
+      <input type="range" min="0" max="100" value="40" id="welfare">
+      Military: <span id="militaryVal">30</span>
+      <input type="range" min="0" max="100" value="30" id="military">
+      Research: <span id="researchVal">30</span>
+      <input type="range" min="0" max="100" value="30" id="research">
+    </div>
+    <button onclick="endTurn()">END TURN</button>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center">
+    <div class="card">
+      <b>Economy</b>
+      <div class="metric"><span>GDP</span><span id="gdp">1000</span></div>
+      <div class="metric"><span>Growth</span><span id="growth">2.0%</span></div>
+      <div class="metric"><span>Unemployment</span><span id="unemp">6%</span></div>
+    </div>
+
+    <div class="card">
+      <b>Society</b>
+      <div class="metric"><span>Happiness</span><span id="happy">55</span></div>
+      <div class="metric"><span>Stability</span><span id="stable">60</span></div>
+    </div>
+
+    <div class="card">
+      <b>News</b>
+      <div id="news"><small>Nation is stable.</small></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="panel">
+    <div class="card">
+      <b>Advisor</b><br>
+      <small id="advisor">Economist recommends lowering taxes.</small>
+    </div>
+    <div class="card">
+      <b>Status</b><br>
+      <small id="status">No crisis.</small>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = {
+  turn: 1,
+  gdp: 1000,
+  approval: 60,
+  pc: 5,
+  happiness: 55,
+  stability: 60,
+  unemployment: 6
+};
+
+function endTurn() {
+  const tax = +taxEl.value;
+  const welfare = +welfareEl.value;
+  const military = +militaryEl.value;
+  const research = +researchEl.value;
+
+  const growth =
+    2 +
+    research * 0.02 -
+    tax * 0.05 -
+    (100 - stability()) * 0.02;
+
+  state.gdp += state.gdp * (growth / 100);
+  state.unemployment = Math.max(3, 10 - growth);
+  state.happiness = Math.min(100, welfare * 0.5 - tax * 0.3 + 50);
+  state.approval = Math.min(100, state.happiness * 0.8 + stability() * 0.2);
+
+  state.turn++;
+  updateUI();
+  randomEvent();
+}
+
+function stability() {
+  return Math.max(30, 100 - Math.abs(50 - state.happiness));
+}
+
+function randomEvent() {
+  if (Math.random() < 0.25) {
+    state.approval -= 5;
+    news.innerHTML = "<small>Protests erupt over economic conditions.</small>";
+    status.innerText = "Civil unrest";
+  } else {
+    news.innerHTML = "<small>Nation progresses steadily.</small>";
+    status.innerText = "Stable";
+  }
+}
+
+function updateUI() {
+  turn.innerText = state.turn;
+  gdp.innerText = Math.round(state.gdp);
+  growth.innerText = ((state.gdp / 1000 - 1) * 100).toFixed(2) + "%";
+  unemp.innerText = state.unemployment.toFixed(1) + "%";
+  happy.innerText = Math.round(state.happiness);
+  stable.innerText = Math.round(stability());
+  approval.innerText = Math.round(state.approval);
+}
+
+const taxEl = document.getElementById("tax");
+const welfareEl = document.getElementById("welfare");
+const militaryEl = document.getElementById("military");
+const researchEl = document.getElementById("research");
+
+[taxEl, welfareEl, militaryEl, researchEl].forEach(el =>
+  el.addEventListener("input", () => {
+    document.getElementById(el.id + "Val").innerText = el.value;
+  })
+);
+</script>
+</body>
+</html>
